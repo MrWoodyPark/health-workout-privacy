@@ -11,7 +11,7 @@
 </head><body><main>
 <h1>나의 운동 그래프</h1><p id="scope" class="note">공유한 기록을 불러오는 중입니다.</p>
 <div id="graphs"></div>
-<p class="note">사용자가 선택해 공유한 완료 기록의 요약입니다. 값은 공유 시점 기준이며 수정될 수 있습니다. 볼륨은 기록된 횟수 × 중량의 합으로, 미기록 세트는 제외합니다. 심박수는 부위·종목 필터와 관계없이 해당 날짜 전체 기록 기준입니다. 그래프마다 단위와 눈금이 다릅니다.</p>
+<p class="note">사용자가 선택해 공유한 완료 기록의 요약입니다. 값은 공유 시점 기준이며 수정될 수 있습니다. 볼륨은 기록된 횟수 × 중량의 합으로, 미기록 세트는 제외합니다. 심박수는 부위·종목 필터와 관계없이 해당 날짜 전체 기록 기준입니다. 소모 칼로리는 선택한 운동이 포함된 기록 전체의 일별 추정 합계입니다. 그래프마다 단위와 눈금이 다릅니다.</p>
 <p class="note">이 링크의 수치는 주소의 # 뒤에 담겨 브라우저에서만 표시됩니다. 별도 데이터 서버·분석 도구로 전송하지 않습니다. 링크를 전달받은 사람은 누구나 볼 수 있으며 보낸 링크는 회수할 수 없습니다.</p>
 <footer>헬스운동관리 · WoodyyVerse · <a href="./">개인정보처리방침</a></footer>
 </main><script>
@@ -22,10 +22,10 @@ function decodeGraph(hash) {
   const base=raw.replace(/-/g,'+').replace(/_/g,'/');
   const bytes=Uint8Array.from(atob(base+'='.repeat((4-base.length%4)%4)), c=>c.charCodeAt(0));
   const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-  if(data.version!==1 || typeof data.scope!=='string' || data.scope.length>250 || !Array.isArray(data.series) || !data.series.length || data.series.length>12) throw Error('invalid');
+  if(data.version!==1 || typeof data.scope!=='string' || data.scope.length>250 || !Array.isArray(data.series) || !data.series.length || data.series.length>19) throw Error('invalid');
   let total=0;
   for(const s of data.series){
-    if(typeof s.title!=='string'||s.title.length>250||!['분','초','kg','kg·회','bpm'].includes(s.unit)||!Array.isArray(s.dates)||!Array.isArray(s.values)||s.dates.length!==s.values.length||!s.dates.length)throw Error('invalid');
+    if(typeof s.title!=='string'||s.title.length>250||!['분','초','kg','kg·회','bpm','kcal'].includes(s.unit)||!Array.isArray(s.dates)||!Array.isArray(s.values)||s.dates.length!==s.values.length||!s.dates.length)throw Error('invalid');
     total+=s.dates.length;if(total>2000)throw Error('invalid');
     for(let i=0;i<s.dates.length;i++){
       const d=s.dates[i],v=s.values[i];
